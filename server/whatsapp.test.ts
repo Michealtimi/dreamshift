@@ -27,6 +27,13 @@ test('numbers: country code kept, formats normalized, junk refused', () => {
   assert.equal(wa.normalizeNumber('abc'), null);
 });
 
+test('numbers: the 0 dialled only inside the country goes, one that belongs to the number stays', () => {
+  assert.equal(wa.normalizeNumber('+44 07700 900123'), '447700900123'); // private-scan: allow Ofcom's number for fiction
+  assert.equal(wa.normalizeNumber('+234 0800 000 0000'), '2348000000000'); // private-scan: allow made-up number
+  assert.equal(wa.normalizeNumber('+39 06 0000 0000'), '390600000000'); // private-scan: allow made-up number
+  assert.equal(wa.normalizeNumber('+225 07 00 00 00 00'), '2250700000000'); // private-scan: allow made-up number
+});
+
 test('sender: phone jid, LID with its phone twin, LID mapped, groups and own messages not direct', async () => {
   assert.equal(await wa.senderNumber({ remoteJid: '15550123@s.whatsapp.net' }), '15550123');
   assert.equal(await wa.senderNumber({ remoteJid: '1234567@lid', remoteJidAlt: '15550123@s.whatsapp.net' }), '15550123');
