@@ -73,6 +73,9 @@ const configFile = (person: string | null) => path.join(dirOf(person), 'config.j
 
 // ---------- pure helpers (tested in whatsapp.test.ts) ----------
 
+/** Countries where the 0 is only dialled at home ("+234 0803 …"). Elsewhere it may belong to the number (Italy): it stays. */
+const HOME_ZERO = /^(20|27|31|32|33|40|41|43|44|46|49|60|61|62|63|64|66|81|82|84|90|91|92|94|98|212|213|233|234|251|254|255|256|353|358|880|966|971|972)0/;
+
 /** A phone number as WhatsApp keys it: digits with the country code ("+1 555 …" and "001555…" → "1555…"). */
 export function normalizeNumber(raw: unknown): string | null {
   let d = String(raw ?? '').trim();
@@ -81,7 +84,7 @@ export function normalizeNumber(raw: unknown): string | null {
   d = d.replace(/[^\d+]/g, '');
   if (d.startsWith('+')) d = d.slice(1);
   else if (d.startsWith('00')) d = d.slice(2);
-  d = d.replace(/\D/g, '');
+  d = d.replace(/\D/g, '').replace(HOME_ZERO, '$1');
   return /^[1-9]\d{6,14}$/.test(d) ? d : null;
 }
 
