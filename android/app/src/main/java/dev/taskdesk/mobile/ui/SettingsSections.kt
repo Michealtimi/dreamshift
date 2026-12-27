@@ -491,13 +491,13 @@ private fun waStateText(state: String, linked: Boolean, number: String?): Pair<S
 }
 
 /** Countries whose 0 before a number is dialled only inside the country (the server's HOME_ZERO). */
-private val HOME_ZERO = Regex("^(20|27|31|32|33|40|41|43|44|46|49|60|61|62|63|64|66|81|82|84|90|91|92|94|98|212|213|233|234|251|254|255|256|353|358|880|966|971|972)0") 
+private val HOME_ZERO = Regex("^(20|27|31|32|33|40|41|43|44|46|49|60|61|62|63|64|66|81|82|84|90|91|92|94|98|212|213|233|234|251|254|255|256|353|358|880|966|971|972)0")
 
 /** A phone number as WhatsApp keys it (web waNumber, the server's normalizeNumber): digits with the country code, else null. */
 internal fun waNumber(raw: String): String? {
     var d = raw.filter { it in '0'..'9' || it == '+' }
     d = if (d.startsWith("+")) d.drop(1) else if (d.startsWith("00")) d.drop(2) else d
-        d = d.filter { it in '0'..'9' }.replace(HOME_ZERO, "$1")
+    d = d.filter { it in '0'..'9' }.replace(HOME_ZERO, "$1")
     return d.takeIf { Regex("^[1-9][0-9]{6,14}$").matches(it) }
 }
 
