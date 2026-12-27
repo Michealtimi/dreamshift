@@ -113,12 +113,16 @@ enum WhatsAppWords {
         return (tr("Not linked"), false, false)
     }
 
+    /// Countries whose 0 before a number is dialled only inside the country (the server's HOME_ZERO).
+    private static let homeZero = "^(20|27|31|32|33|40|41|43|44|46|49|60|61|62|63|64|66|81|82|84|90|91|92|94|98|212|213|233|234|251|254|255|256|353|358|880|966|971|972)0"
+
     /// A phone number as WhatsApp keys it (web/WhatsApp.tsx waNumber, the server's normalizeNumber): digits with the
     /// country code, else nil.
     static func number(_ raw: String) -> String? {
         var d = String(raw.filter { $0.isASCII && ($0.isNumber || $0 == "+") })
         if d.hasPrefix("+") { d.removeFirst() } else if d.hasPrefix("00") { d.removeFirst(2) }
         d = d.filter { $0.isASCII && $0.isNumber }
+        d = d.replacingOccurrences(of: homeZero, with: "$1", options: .regularExpression)
         guard (7...15).contains(d.count), d.first != "0" else { return nil }
         return d
     }
